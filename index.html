@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Complete business management app for TRULY MINE Perfumes - Track inventory, sales, and grow your business">
+    <title>TRULY MINE Business Manager</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>💜</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <header class="top-bar" id="topBar">
+            <button class="back-btn" id="backBtn" style="display:none;">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h1 class="app-title" id="appTitle">TRULY MINE</h1>
+            <button class="settings-btn" id="settingsBtn">
+                <i class="fas fa-cog"></i>
+            </button>
+        </header>
+
+        <main class="content" id="mainContent">
+            <div id="dashboardView" class="view active">
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <i class="fas fa-box"></i>
+                        <div class="stat-value" id="totalInventoryValue">₱0</div>
+                        <div class="stat-label">Inventory Value</div>
+                    </div>
+                    <div class="stat-card success">
+                        <i class="fas fa-shopping-cart"></i>
+                        <div class="stat-value" id="todaySales">₱0</div>
+                        <div class="stat-label">Today's Sales</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div class="stat-value" id="lowStockCount">0</div>
+                        <div class="stat-label">Low Stock Items</div>
+                    </div>
+                    <div class="stat-card info">
+                        <i class="fas fa-chart-line"></i>
+                        <div class="stat-value" id="monthlyRevenue">₱0</div>
+                        <div class="stat-label">Monthly Revenue</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Quick Actions</h2>
+                    <div class="quick-actions">
+                        <button class="action-btn" onclick="showView('addProduct')">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Add Product</span>
+                        </button>
+                        <button class="action-btn" onclick="showView('newSale')">
+                            <i class="fas fa-cash-register"></i>
+                            <span>New Sale</span>
+                        </button>
+                        <button class="action-btn" onclick="navigateTo('inventory')">
+                            <i class="fas fa-warehouse"></i>
+                            <span>Inventory</span>
+                        </button>
+                        <button class="action-btn" onclick="navigateTo('reports')">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Reports</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Recent Activity</h2>
+                    <div id="recentActivity" class="activity-list">
+                        <div class="activity-item">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="inventoryView" class="view">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchProducts" placeholder="Search products...">
+                </div>
+                <div id="productsList" class="products-list"></div>
+            </div>
+
+            <div id="addProductView" class="view">
+                <form id="addProductForm" class="form">
+                    <div class="form-group">
+                        <label>Product Name *</label>
+                        <input type="text" id="productName" required placeholder="e.g., Baccarat Rouge 540 Inspired">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Size</label>
+                            <input type="text" id="productSize" placeholder="e.g., 50ml">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="productCategory">
+                                <option>Designer Inspired</option>
+                                <option>Niche Inspired</option>
+                                <option>Fresh & Clean</option>
+                                <option>Sweet & Gourmand</option>
+                                <option>Woody & Spicy</option>
+                                <option>Floral</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Selling Price *</label>
+                            <input type="number" id="productPrice" required min="0" step="0.01" placeholder="350">
+                        </div>
+                        <div class="form-group">
+                            <label>Cost Price</label>
+                            <input type="number" id="productCost" min="0" step="0.01" placeholder="150">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity *</label>
+                            <input type="number" id="productQuantity" required min="0" placeholder="25">
+                        </div>
+                        <div class="form-group">
+                            <label>Min Stock</label>
+                            <input type="number" id="productMinStock" min="0" value="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Fragrance Notes</label>
+                        <textarea id="productNotes" rows="2" placeholder="e.g., Amber floral, woody, saffron"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Supplier</label>
+                        <input type="text" id="productSupplier" placeholder="e.g., FragranceHub PH">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Product
+                    </button>
+                </form>
+            </div>
+
+            <div id="salesView" class="view">
+                <div class="tabs">
+                    <button class="tab active" onclick="showSalesTab('new')">New Sale</button>
+                    <button class="tab" onclick="showSalesTab('history')">History</button>
+                </div>
+                <div id="newTab" class="tab-content active">
+                    <form id="newSaleForm" class="form">
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" id="saleCustomer" placeholder="Optional">
+                        </div>
+                        <div class="form-group">
+                            <label>Select Product *</label>
+                            <select id="saleProduct" required>
+                                <option value="">Choose product...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity *</label>
+                            <input type="number" id="saleQuantity" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price</label>
+                            <input type="number" id="salePrice" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <select id="salePayment">
+                                <option>Cash</option>
+                                <option>GCash</option>
+                                <option>PayMaya</option>
+                                <option>Bank Transfer</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Status</label>
+                            <select id="saleStatus">
+                                <option>Paid</option>
+                                <option>Pending</option>
+                                <option>Partial</option>
+                            </select>
+                        </div>
+                        <div class="total-display">
+                            <span>Total:</span>
+                            <span id="saleTotal" class="total-amount">₱0.00</span>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Complete Sale
+                        </button>
+                    </form>
+                </div>
+                <div id="historyTab" class="tab-content">
+                    <div class="date-filter">
+                        <select id="dateFilter" onchange="filterSales()">
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+                    <div id="salesHistory" class="sales-list"></div>
+                </div>
+            </div>
+
+            <div id="reportsView" class="view">
+                <div class="report-section">
+                    <h2>Sales Summary</h2>
+                    <div class="report-cards">
+                        <div class="report-card">
+                            <div class="report-label">Total Sales</div>
+                            <div class="report-value" id="reportTotalSales">₱0</div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-label">Total Profit</div>
+                            <div class="report-value" id="reportTotalProfit">₱0</div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-label">Avg Sale</div>
+                            <div class="report-value" id="reportAvgSale">₱0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="report-section">
+                    <h2>Best Selling Products</h2>
+                    <div id="bestSellers" class="best-sellers-list"></div>
+                </div>
+                <div class="report-section">
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                </div>
+            </div>
+
+            <div id="moreView" class="view">
+                <div class="menu-list">
+                    <button class="menu-item" onclick="showView('materials')">
+                        <i class="fas fa-flask"></i>
+                        <div>
+                            <div class="menu-title">Raw Materials</div>
+                            <div class="menu-subtitle">Manage inventory materials</div>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button class="menu-item" onclick="showView('resellers')">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <div class="menu-title">Resellers</div>
+                            <div class="menu-subtitle">Manage reseller accounts</div>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button class="menu-item" onclick="showView('customers')">
+                        <i class="fas fa-user-friends"></i>
+                        <div>
+                            <div class="menu-title">Customers</div>
+                            <div class="menu-subtitle">Customer database</div>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button class="menu-item" onclick="installApp()">
+                        <i class="fas fa-download"></i>
+                        <div>
+                            <div class="menu-title">Install App</div>
+                            <div class="menu-subtitle">Add to home screen</div>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button class="menu-item" onclick="showAbout()">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <div class="menu-title">About</div>
+                            <div class="menu-subtitle">TRULY MINE v1.0</div>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="materialsView" class="view">
+                <h2>Raw Materials</h2>
+                <div id="materialsList" class="materials-list"></div>
+            </div>
+
+            <div id="resellersView" class="view">
+                <h2>Resellers</h2>
+                <div id="resellersList" class="resellers-list"></div>
+            </div>
+
+            <div id="customersView" class="view">
+                <h2>Customers</h2>
+                <div id="customersList" class="customers-list">
+                    <p style="padding: 2rem; text-align: center; color: #6b7280;">
+                        Customer management coming soon!<br>
+                        Customer info is automatically saved with each sale.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="navigateTo('dashboard')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('inventory')">
+                <i class="fas fa-box"></i>
+                <span>Inventory</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('sales')">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Sales</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('reports')">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('more')">
+                <i class="fas fa-bars"></i>
+                <span>More</span>
+            </button>
+        </nav>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
